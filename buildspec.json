@@ -1,8 +1,8 @@
 {
-  "name": "fade-reflex",
-  "displayName": "FadeReflex",
-  "version": "0.0.1",
+  "name": "image-fader",
+  "displayName": "ImageFader",
+  "version": "0.1.0",
   "author": "Falti-cro",
-  "website": "https://github.com/Falti-cro/OBS-Reflection-Filter",
+  "website": "https://github.com/Falti-cro/OBS-Image-Fader",
   "email": ""
 }

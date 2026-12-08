@@ -1,6 +1,17 @@
-# ImageFader – Advanced Edge Fading Filter for OBS Studio
+# ImageFader – Edge Fading Filter for OBS Studio
 
-ImageFader adds smooth, customizable fading areas to images, videos, and other visual sources in OBS Studio. It gradually fades the original content towards one or more edges, allowing it to blend seamlessly into the background or surrounding elements.
+ImageFader applies alpha fades directly to the original video source. It does not create a reflection, duplicate the image, or expand the source canvas.
+
+## Features
+
+### Linear Fade
+- Enable any combination of Left, Right, Top, and Bottom.
+- Shared Fade Position, Fade Length, Fade Opacity, and Fade Curve controls apply to all enabled sides.
+- Multiple sides combine naturally, including at corners.
+
+### Radial Fade
+- Circular fade from a configurable centre.
+- Adjustable Center X/Y, Radius, Fade Length, Opacity, and Curve.
 
 ## Requirements
 
@@ -9,7 +20,7 @@ ImageFader adds smooth, customizable fading areas to images, videos, and other v
 
 ## Build
 
-The GitHub Actions workflow checks out the OBS 28.1.2 source tree and caches the OBS SDK build and dependencies. Subsequent plugin builds reuse those cached components.
+The GitHub Actions workflow checks out the OBS 28.1.2 source tree and caches the OBS SDK build and dependencies.
 
 Local Windows build:
 
@@ -21,6 +32,6 @@ cmake -S . -B build-plugin -A x64 -DOBS_SDK_ROOT="$PWD/obs-sdk"
 cmake --build build-plugin --config Release
 ```
 
-## Version
+## Initial implementation
 
-0.0.1 — initial implementation.
+Version 0.1.0 — linear and radial alpha fading.

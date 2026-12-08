@@ -1,4 +1,4 @@
-name: FadeReflex Windows x64 build (OBS 28.1.2)
+name: ImageFader Windows x64 build (OBS 28.1.2)
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 120
     env:
-      PLUGIN_BUILD_VERSION: 0.0.1.${{ github.run_number }}.${{ github.run_attempt }}
+      PLUGIN_BUILD_VERSION: 0.1.0.${{ github.run_number }}.${{ github.run_attempt }}
 
     steps:
       - name: Checkout plugin
@@ -76,9 +76,9 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: build-plugin
-          key: obs28-fade-reflex-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
+          key: obs28-image-fader-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
           restore-keys: |
-            obs28-fade-reflex-windows-x64-
+            obs28-image-fader-windows-x64-
 
       - name: Configure plugin
         shell: pwsh
@@ -94,7 +94,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: build-plugin
-          key: obs28-fade-reflex-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
+          key: obs28-image-fader-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
 
       - name: Stage complete OBS plugin package
         shell: pwsh
@@ -102,9 +102,9 @@ jobs:
           $stage = Join-Path $pwd "stage"
           cmake --install build-plugin --config Release --prefix $stage
 
-          $dll = Join-Path $stage "obs-plugins/64bit/fade-reflex.dll"
-          $effect = Join-Path $stage "data/obs-plugins/fade-reflex/effects/fade-reflex.effect"
-          $locale = Join-Path $stage "data/obs-plugins/fade-reflex/locale/en-US.ini"
+          $dll = Join-Path $stage "obs-plugins/64bit/image-fader.dll"
+          $effect = Join-Path $stage "data/obs-plugins/image-fader/effects/image-fader.effect"
+          $locale = Join-Path $stage "data/obs-plugins/image-fader/locale/en-US.ini"
           if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
           if (!(Test-Path $effect)) { throw "Effect file not found: $effect" }
           if (!(Test-Path $locale)) { throw "Locale file not found: $locale" }
@@ -120,7 +120,7 @@ jobs:
       - name: Build Windows installer
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $iscc = "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "/DMyAppVersion=${{ env.PLUGIN_BUILD_VERSION }}" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
@@ -128,6 +128,6 @@ jobs:
       - name: Upload setup.exe
         uses: actions/upload-artifact@v6
         with:
-          name: FadeReflex-Setup-${{ env.PLUGIN_BUILD_VERSION }}
-          path: installer-output/FadeReflex-Setup-${{ env.PLUGIN_BUILD_VERSION }}.exe
+          name: ImageFader-Setup-${{ env.PLUGIN_BUILD_VERSION }}
+          path: installer-output/ImageFader-Setup-${{ env.PLUGIN_BUILD_VERSION }}.exe
           if-no-files-found: error
