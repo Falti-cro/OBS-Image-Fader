@@ -63,7 +63,9 @@ float4 PSImageFader(VertData frag_in) : TARGET
 		float distanceFromCenter = length(float2(centered.x * source_aspect, centered.y));
 		float progress = saturate((distanceFromCenter - radial_radius) / max(radial_length, 0.0001));
 		float shaped = pow(progress, max(radial_curve, 0.0001));
-		alphaMultiplier = lerp(1.0, shaped, saturate(radial_opacity));
+		// Preserve the center and fade the image outward to transparency.
+		float radialAlpha = 1.0 - shaped;
+		alphaMultiplier = lerp(1.0, radialAlpha, saturate(radial_opacity));
 	}
 
 	original.a *= saturate(alphaMultiplier);

@@ -256,7 +256,38 @@ static void image_fader_filter_render(void *data, gs_effect_t *)
 	obs_source_process_filter_end(filter->context, filter->effect, width, height);
 }
 
-static obs_properties_t *image_fader_filter_properties(void *)
+static void image_fader_set_mode_visibility(obs_properties_t *properties, int selected_mode)
+{
+	const bool linear = selected_mode == 0;
+	const char *linear_properties[] = {
+		SETTING_LEFT, SETTING_LEFT_POSITION, SETTING_LEFT_LENGTH, SETTING_LEFT_OPACITY, SETTING_LEFT_CURVE,
+		SETTING_RIGHT, SETTING_RIGHT_POSITION, SETTING_RIGHT_LENGTH, SETTING_RIGHT_OPACITY, SETTING_RIGHT_CURVE,
+		SETTING_TOP, SETTING_TOP_POSITION, SETTING_TOP_LENGTH, SETTING_TOP_OPACITY, SETTING_TOP_CURVE,
+		SETTING_BOTTOM, SETTING_BOTTOM_POSITION, SETTING_BOTTOM_LENGTH, SETTING_BOTTOM_OPACITY, SETTING_BOTTOM_CURVE,
+	};
+	const char *radial_properties[] = {
+		SETTING_CENTER_X, SETTING_CENTER_Y, SETTING_RADIUS,
+		SETTING_RADIAL_LENGTH, SETTING_RADIAL_OPACITY, SETTING_RADIAL_CURVE,
+	};
+
+	for (const char *name : linear_properties) {
+		if (obs_property_t *property = obs_properties_get(properties, name))
+			obs_property_set_visible(property, linear);
+	}
+	for (const char *name : radial_properties) {
+		if (obs_property_t *property = obs_properties_get(properties, name))
+			obs_property_set_visible(property, !linear);
+	}
+}
+
+static bool image_fader_mode_changed(obs_properties_t *properties, obs_property_t *, obs_data_t *settings)
+{
+	image_fader_set_mode_visibility(properties,
+		static_cast<int>(obs_data_get_int(settings, SETTING_MODE)));
+	return true;
+}
+
+static obs_properties_t *image_fader_filter_properties(void *data)
 {
 	obs_properties_t *properties = obs_properties_create();
 	if (!properties)
@@ -266,6 +297,7 @@ static obs_properties_t *image_fader_filter_properties(void *)
 		obs_module_text("FadeMode"), OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(mode, obs_module_text("LinearFade"), 0);
 	obs_property_list_add_int(mode, obs_module_text("RadialFade"), 1);
+	obs_property_set_modified_callback(mode, image_fader_mode_changed);
 
 	obs_properties_add_bool(properties, SETTING_LEFT, obs_module_text("FadeLeft"));
 	obs_properties_add_float_slider(properties, SETTING_LEFT_POSITION, obs_module_text("LeftPosition"), 0.0, 0.99, 0.001);
@@ -298,6 +330,16 @@ static obs_properties_t *image_fader_filter_properties(void *)
 	obs_properties_add_float_slider(properties, SETTING_RADIAL_OPACITY, obs_module_text("RadialOpacity"), 0.0, 1.0, 0.01);
 	obs_properties_add_float_slider(properties, SETTING_RADIAL_CURVE, obs_module_text("RadialCurve"), 0.1, 4.0, 0.05);
 
+	int selected_mode = 0;
+	auto *filter = static_cast<image_fader_filter_data *>(data);
+	if (filter && filter->context) {
+		obs_data_t *settings = obs_source_get_settings(filter->context);
+		if (settings) {
+			selected_mode = static_cast<int>(obs_data_get_int(settings, SETTING_MODE));
+			obs_data_release(settings);
+		}
+	}
+	image_fader_set_mode_visibility(properties, selected_mode);
 	return properties;
 }
 
