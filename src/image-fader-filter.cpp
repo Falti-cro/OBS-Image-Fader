@@ -30,6 +30,7 @@
 #define SETTING_RADIAL_LENGTH "radial_length"
 #define SETTING_RADIAL_OPACITY "radial_opacity"
 #define SETTING_RADIAL_CURVE "radial_curve"
+#define PROPERTY_COPY_LEFT "copy_left_fade_settings"
 
 struct image_fader_filter_data {
 	obs_source_t *context = nullptr;
@@ -135,10 +136,6 @@ static void *image_fader_filter_create(obs_data_t *settings, obs_source_t *sourc
 	char *effect_path = obs_module_file("effects/image-fader.effect");
 	char *error_string = nullptr;
 
-	blog(LOG_INFO, "[ImageFader] Creating filter instance: source='%s', effect='%s'",
-	     source ? obs_source_get_name(source) : "(null)",
-	     effect_path ? effect_path : "(null)");
-
 	obs_enter_graphics();
 	filter->effect = gs_effect_create_from_file(effect_path, &error_string);
 	obs_leave_graphics();
@@ -181,8 +178,6 @@ static void *image_fader_filter_create(obs_data_t *settings, obs_source_t *sourc
 	}
 
 	image_fader_filter_update(filter, settings);
-	blog(LOG_INFO, "[ImageFader] Filter instance ready: source='%s'",
-	     obs_source_get_name(source));
 	return filter;
 }
 
@@ -261,6 +256,7 @@ static void image_fader_set_mode_visibility(obs_properties_t *properties, int se
 	const bool linear = selected_mode == 0;
 	const char *linear_properties[] = {
 		SETTING_LEFT, SETTING_LEFT_POSITION, SETTING_LEFT_LENGTH, SETTING_LEFT_OPACITY, SETTING_LEFT_CURVE,
+		PROPERTY_COPY_LEFT,
 		SETTING_RIGHT, SETTING_RIGHT_POSITION, SETTING_RIGHT_LENGTH, SETTING_RIGHT_OPACITY, SETTING_RIGHT_CURVE,
 		SETTING_TOP, SETTING_TOP_POSITION, SETTING_TOP_LENGTH, SETTING_TOP_OPACITY, SETTING_TOP_CURVE,
 		SETTING_BOTTOM, SETTING_BOTTOM_POSITION, SETTING_BOTTOM_LENGTH, SETTING_BOTTOM_OPACITY, SETTING_BOTTOM_CURVE,
@@ -287,6 +283,41 @@ static bool image_fader_mode_changed(obs_properties_t *properties, obs_property_
 	return true;
 }
 
+static bool image_fader_copy_left_fade_settings(obs_properties_t *, obs_property_t *, void *data)
+{
+	auto *filter = static_cast<image_fader_filter_data *>(data);
+	if (!filter || !filter->context)
+		return false;
+
+	obs_data_t *settings = obs_source_get_settings(filter->context);
+	if (!settings)
+		return false;
+
+	const bool enabled = obs_data_get_bool(settings, SETTING_LEFT);
+	const double position = obs_data_get_double(settings, SETTING_LEFT_POSITION);
+	const double length = obs_data_get_double(settings, SETTING_LEFT_LENGTH);
+	const double opacity = obs_data_get_double(settings, SETTING_LEFT_OPACITY);
+	const double curve = obs_data_get_double(settings, SETTING_LEFT_CURVE);
+
+	const char *enabled_keys[] = {SETTING_RIGHT, SETTING_TOP, SETTING_BOTTOM};
+	const char *position_keys[] = {SETTING_RIGHT_POSITION, SETTING_TOP_POSITION, SETTING_BOTTOM_POSITION};
+	const char *length_keys[] = {SETTING_RIGHT_LENGTH, SETTING_TOP_LENGTH, SETTING_BOTTOM_LENGTH};
+	const char *opacity_keys[] = {SETTING_RIGHT_OPACITY, SETTING_TOP_OPACITY, SETTING_BOTTOM_OPACITY};
+	const char *curve_keys[] = {SETTING_RIGHT_CURVE, SETTING_TOP_CURVE, SETTING_BOTTOM_CURVE};
+
+	for (size_t i = 0; i < 3; ++i) {
+		obs_data_set_bool(settings, enabled_keys[i], enabled);
+		obs_data_set_double(settings, position_keys[i], position);
+		obs_data_set_double(settings, length_keys[i], length);
+		obs_data_set_double(settings, opacity_keys[i], opacity);
+		obs_data_set_double(settings, curve_keys[i], curve);
+	}
+
+	obs_source_update(filter->context, settings);
+	obs_data_release(settings);
+	return true;
+}
+
 static obs_properties_t *image_fader_filter_properties(void *data)
 {
 	obs_properties_t *properties = obs_properties_create();
@@ -304,6 +335,8 @@ static obs_properties_t *image_fader_filter_properties(void *data)
 	obs_properties_add_float_slider(properties, SETTING_LEFT_LENGTH, obs_module_text("LeftLength"), 0.01, 1.0, 0.001);
 	obs_properties_add_float_slider(properties, SETTING_LEFT_OPACITY, obs_module_text("LeftOpacity"), 0.0, 1.0, 0.01);
 	obs_properties_add_float_slider(properties, SETTING_LEFT_CURVE, obs_module_text("LeftCurve"), 0.1, 4.0, 0.05);
+	obs_properties_add_button2(properties, PROPERTY_COPY_LEFT,
+		obs_module_text("CopyLeftFadeSettings"), image_fader_copy_left_fade_settings, data);
 
 	obs_properties_add_bool(properties, SETTING_RIGHT, obs_module_text("FadeRight"));
 	obs_properties_add_float_slider(properties, SETTING_RIGHT_POSITION, obs_module_text("RightPosition"), 0.0, 0.99, 0.001);
