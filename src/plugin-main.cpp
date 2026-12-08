@@ -1,0 +1,26 @@
+#include <obs-module.h>
+
+OBS_DECLARE_MODULE()
+OBS_MODULE_USE_DEFAULT_LOCALE("fade-reflex", "en-US")
+
+extern struct obs_source_info fade_reflex_filter_info;
+
+MODULE_EXPORT const char *obs_module_description(void)
+{
+	return "Creates a smooth, fading reflection beneath an OBS video source.";
+}
+
+bool obs_module_load(void)
+{
+#ifdef PLUGIN_BUILD_VERSION
+	blog(LOG_INFO, "[FadeReflex] loaded version %s", PLUGIN_BUILD_VERSION);
+#else
+	blog(LOG_INFO, "[FadeReflex] loaded version unknown");
+#endif
+	obs_register_source(&fade_reflex_filter_info);
+	return true;
+}
+
+void obs_module_unload(void)
+{
+}
