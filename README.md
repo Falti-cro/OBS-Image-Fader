@@ -1,6 +1,6 @@
-# FadeReflex
+# ImageFader – Advanced Edge Fading Filter for OBS Studio
 
-A GPU-based OBS Studio filter that creates a smooth, fading reflection beneath a video source while preserving its alpha channel.
+ImageFader adds smooth, customizable fading areas to images, videos, and other visual sources in OBS Studio. It gradually fades the original content towards one or more edges, allowing it to blend seamlessly into the background or surrounding elements.
 
 ## Requirements
 
