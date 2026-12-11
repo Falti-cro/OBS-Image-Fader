@@ -125,9 +125,27 @@ jobs:
           & $iscc "/DMyAppVersion=${{ env.PLUGIN_BUILD_VERSION }}" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
+      - name: Build ZIP package
+        shell: pwsh
+        run: |
+          $version = "${{ env.PLUGIN_BUILD_VERSION }}"
+          $zipDir = Join-Path $pwd "release-output"
+          New-Item -ItemType Directory -Force -Path $zipDir | Out-Null
+          $zip = Join-Path $zipDir "OBS-Fader-FX-v$version.zip"
+          Compress-Archive -Path "stage\\*" -DestinationPath $zip -CompressionLevel Optimal -Force
+          if (!(Test-Path $zip)) { throw "ZIP package not found: $zip" }
+          if ((Get-Item $zip).Length -le 0) { throw "ZIP package is empty: $zip" }
+
+      - name: Upload ZIP package
+        uses: actions/upload-artifact@v6
+        with:
+          name: OBS-Fader-FX-v${{ env.PLUGIN_BUILD_VERSION }}
+          path: release-output/OBS-Fader-FX-v${{ env.PLUGIN_BUILD_VERSION }}.zip
+          if-no-files-found: error
+
       - name: Upload setup.exe
         uses: actions/upload-artifact@v6
         with:
-          name: Fader-FX-Setup-${{ env.PLUGIN_BUILD_VERSION }}
-          path: installer-output/Fader-FX-Setup-${{ env.PLUGIN_BUILD_VERSION }}.exe
+          name: Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}
+          path: installer-output/Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe
           if-no-files-found: error
