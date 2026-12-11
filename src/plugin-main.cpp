@@ -1,9 +1,9 @@
 #include <obs-module.h>
 
 OBS_DECLARE_MODULE()
-OBS_MODULE_USE_DEFAULT_LOCALE("image-fader", "en-US")
+OBS_MODULE_USE_DEFAULT_LOCALE("fader-fx", "en-US")
 
-extern struct obs_source_info image_fader_filter_info;
+extern struct obs_source_info fader_fx_filter_info;
 
 MODULE_EXPORT const char *obs_module_description(void)
 {
@@ -13,11 +13,11 @@ MODULE_EXPORT const char *obs_module_description(void)
 bool obs_module_load(void)
 {
 #ifdef PLUGIN_BUILD_VERSION
-	blog(LOG_INFO, "[ImageFader] loaded version %s", PLUGIN_BUILD_VERSION);
+	blog(LOG_INFO, "[Fader FX] loaded version %s", PLUGIN_BUILD_VERSION);
 #else
-	blog(LOG_INFO, "[ImageFader] loaded version unknown");
+	blog(LOG_INFO, "[FaderFX] loaded version unknown");
 #endif
-	obs_register_source(&image_fader_filter_info);
+	obs_register_source(&fader_fx_filter_info);
 	return true;
 }
 
