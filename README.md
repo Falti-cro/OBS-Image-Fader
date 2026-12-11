@@ -1,37 +1,45 @@
-# ImageFader – Edge Fading Filter for OBS Studio
+# Fader FX
 
-ImageFader applies alpha fades directly to the original video source. It does not create a reflection, duplicate the image, or expand the source canvas.
+An OBS Studio filter for fading image edges using alpha.
 
-## Features
+## Modes
 
-### Linear Fade
-- Enable any combination of Left, Right, Top, and Bottom.
-- Shared Fade Position, Fade Length, Fade Opacity, and Fade Curve controls apply to all enabled sides.
-- Multiple sides combine naturally, including at corners.
+### Linear
 
-### Radial Fade
-- Circular fade from a configurable centre.
-- Adjustable Center X/Y, Radius, Fade Length, Opacity, and Curve.
+Enable any combination of the four edges:
+
+- Left
+- Right
+- Top
+- Bottom
+
+Each enabled edge has its own position, length, opacity and curve controls. The edge fades can be combined, including at the corners. A copy-left control is available for copying the left-edge settings.
+
+### Radial
+
+Apply a circular alpha fade using these controls:
+
+- Center X and Center Y
+- Radius
+- Fade Length
+- Opacity
+- Curve
+
+The filter changes the source's alpha. It does not create a reflection or add a duplicate image.
 
 ## Requirements
 
-- OBS Studio **28.1.2** or newer
-- Windows x64 build (initial CI target)
+- OBS Studio 28.1.2 or newer
+- Windows x64
+
+## Installation
+
+Download the latest installer from [GitHub Releases](https://github.com/Falti-cro/obs-fader-fx/releases):
+
+**Fader-FX-Setup-vX.Y.Z.exe**
+
+Close OBS Studio before installing, then restart OBS.
 
 ## Build
 
-The GitHub Actions workflow checks out the OBS 28.1.2 source tree and caches the OBS SDK build and dependencies.
-
-Local Windows build:
-
-```powershell
-git clone --recurse-submodules https://github.com/obsproject/obs-studio.git obs-sdk
-git -C obs-sdk checkout 28.1.2
-# Build the OBS SDK using obs-sdk/CI/build-windows.ps1 first.
-cmake -S . -B build-plugin -A x64 -DOBS_SDK_ROOT="$PWD/obs-sdk"
-cmake --build build-plugin --config Release
-```
-
-## Initial implementation
-
-Version 0.1.0 — linear and radial alpha fading.
+The project uses CMake and the OBS Studio plugin API. GitHub Actions builds the Windows x64 installer. Tagged versions (vX.Y.Z) are published as GitHub Releases.
