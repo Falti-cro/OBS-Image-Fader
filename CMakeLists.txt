@@ -54,7 +54,6 @@ install(TARGETS image-fader
   RUNTIME DESTINATION "obs-plugins/64bit"
   LIBRARY DESTINATION "obs-plugins/64bit")
 
-# Keep the internal OBS module data directory and locale module ID unchanged.
-# OBS resolves these together; only the external DLL/package names are renamed.
+# OBS resolves module data relative to the DLL basename. Keep these names aligned.
 install(DIRECTORY data/
-  DESTINATION "data/obs-plugins/image-fader")
+  DESTINATION "data/obs-plugins/obs-fader-fx")
