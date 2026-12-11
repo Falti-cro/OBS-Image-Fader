@@ -15,7 +15,7 @@ bool obs_module_load(void)
 #ifdef PLUGIN_BUILD_VERSION
 	blog(LOG_INFO, "[FaderFX] loaded version %s", PLUGIN_BUILD_VERSION);
 #else
-	blog(LOG_INFO, "[ImageFader] loaded version unknown");
+	blog(LOG_INFO, "[FaderFX] loaded version unknown");
 #endif
 	obs_register_source(&image_fader_filter_info);
 	return true;
