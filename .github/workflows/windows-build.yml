@@ -88,9 +88,8 @@ jobs:
           cmake --install build-plugin --config Release --prefix $stage
 
           $dll = Join-Path $stage "obs-plugins/64bit/obs-fader-fx.dll"
-          # The internal OBS module data folder intentionally remains image-fader.
-          $effect = Join-Path $stage "data/obs-plugins/image-fader/effects/image-fader.effect"
-          $locale = Join-Path $stage "data/obs-plugins/image-fader/locale/en-US.ini"
+                    $effect = Join-Path $stage "data/obs-plugins/obs-fader-fx/effects/image-fader.effect"
+          $locale = Join-Path $stage "data/obs-plugins/obs-fader-fx/locale/en-US.ini"
           if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
           if (!(Test-Path $effect)) { throw "Effect file not found: $effect" }
           if (!(Test-Path $locale)) { throw "Locale file not found: $locale" }
