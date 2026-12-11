@@ -71,15 +71,6 @@ jobs:
             obs-build-dependencies
           key: obs28-windows-2022-msvc-sdk-v1
 
-      - name: Restore incremental plugin build cache
-        id: plugin-cache
-        uses: actions/cache/restore@v5
-        with:
-          path: build-plugin
-          key: obs28-fader-fx-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
-          restore-keys: |
-            obs28-fader-fx-windows-x64-
-
       - name: Configure plugin
         shell: pwsh
         run: |
@@ -88,13 +79,6 @@ jobs:
 
       - name: Build plugin
         run: cmake --build build-plugin --config Release
-
-      - name: Save incremental plugin build cache
-        if: steps.plugin-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: build-plugin
-          key: obs28-fader-fx-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
 
       - name: Stage complete OBS plugin package
         shell: pwsh
