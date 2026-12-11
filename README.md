@@ -1,6 +1,6 @@
-# ImageFader – Edge Fading Filter for OBS Studio
+# Fader FX – Edge Fading Filter for OBS Studio
 
-ImageFader applies alpha fades directly to the original video source. It does not create a reflection, duplicate the image, or expand the source canvas.
+Fader FX applies alpha fades directly to the original video source. It does not create a reflection, duplicate the image, or expand the source canvas.
 
 ## Features
 

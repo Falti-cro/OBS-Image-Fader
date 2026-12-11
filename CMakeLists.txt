@@ -47,12 +47,14 @@ target_compile_definitions(image-fader PRIVATE
 
 set_target_properties(image-fader PROPERTIES
   PREFIX ""
-  OUTPUT_NAME "image-fader"
+  OUTPUT_NAME "obs-fader-fx"
   SUFFIX ".dll")
 
 install(TARGETS image-fader
   RUNTIME DESTINATION "obs-plugins/64bit"
   LIBRARY DESTINATION "obs-plugins/64bit")
 
+# Keep the internal OBS module data directory and locale module ID unchanged.
+# OBS resolves these together; only the external DLL/package names are renamed.
 install(DIRECTORY data/
   DESTINATION "data/obs-plugins/image-fader")

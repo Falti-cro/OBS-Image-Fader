@@ -1,4 +1,4 @@
-name: ImageFader Windows x64 build (OBS 28.1.2)
+name: Fader FX Windows x64 build (OBS 28.1.2)
 
 on:
   push:
@@ -76,9 +76,9 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: build-plugin
-          key: obs28-image-fader-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
+          key: obs28-fader-fx-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
           restore-keys: |
-            obs28-image-fader-windows-x64-
+            obs28-fader-fx-windows-x64-
 
       - name: Configure plugin
         shell: pwsh
@@ -94,15 +94,17 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: build-plugin
-          key: obs28-image-fader-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
+          key: obs28-fader-fx-windows-x64-${{ hashFiles('CMakeLists.txt', 'src/**', 'data/**') }}
 
       - name: Stage complete OBS plugin package
         shell: pwsh
         run: |
           $stage = Join-Path $pwd "stage"
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
           cmake --install build-plugin --config Release --prefix $stage
 
-          $dll = Join-Path $stage "obs-plugins/64bit/image-fader.dll"
+          $dll = Join-Path $stage "obs-plugins/64bit/obs-fader-fx.dll"
+          # The internal OBS module data folder intentionally remains image-fader.
           $effect = Join-Path $stage "data/obs-plugins/image-fader/effects/image-fader.effect"
           $locale = Join-Path $stage "data/obs-plugins/image-fader/locale/en-US.ini"
           if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
@@ -112,6 +114,13 @@ jobs:
           Get-ChildItem $stage -Recurse -File | ForEach-Object {
             Write-Host ($_.FullName.Substring($stage.Length + 1))
           }
+
+      - name: Create ZIP package
+        shell: pwsh
+        run: |
+          $zip = "OBS-Fader-FX-v${{ env.PLUGIN_BUILD_VERSION }}.zip"
+          Compress-Archive -Path "stage\\*" -DestinationPath $zip -Force
+          if (!(Test-Path $zip)) { throw "ZIP package not found: $zip" }
 
       - name: Install Inno Setup
         shell: pwsh
@@ -124,10 +133,19 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "/DMyAppVersion=${{ env.PLUGIN_BUILD_VERSION }}" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $setup = "installer-output/Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe"
+          if (!(Test-Path $setup)) { throw "Setup EXE not found: $setup" }
+
+      - name: Upload ZIP package
+        uses: actions/upload-artifact@v6
+        with:
+          name: OBS-Fader-FX-v${{ env.PLUGIN_BUILD_VERSION }}
+          path: OBS-Fader-FX-v${{ env.PLUGIN_BUILD_VERSION }}.zip
+          if-no-files-found: error
 
       - name: Upload setup.exe
         uses: actions/upload-artifact@v6
         with:
-          name: ImageFader-Setup-${{ env.PLUGIN_BUILD_VERSION }}
-          path: installer-output/ImageFader-Setup-${{ env.PLUGIN_BUILD_VERSION }}.exe
+          name: Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}
+          path: installer-output/Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe
           if-no-files-found: error
