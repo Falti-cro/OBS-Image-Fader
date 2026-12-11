@@ -1,0 +1,82 @@
+uniform texture2d image;
+uniform float4x4 ViewProj;
+
+uniform int fade_mode;
+uniform float4 fade_enabled;
+uniform float4 fade_position;
+uniform float4 fade_length;
+uniform float4 fade_opacity;
+uniform float4 fade_curve;
+
+uniform float2 radial_center;
+uniform float radial_radius;
+uniform float radial_length;
+uniform float radial_opacity;
+uniform float radial_curve;
+uniform float source_aspect;
+
+sampler_state linear_clamp {
+	Filter = Linear;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+
+struct VertData {
+	float4 pos : POSITION;
+	float2 uv : TEXCOORD0;
+};
+
+VertData VSDefault(VertData vert_in)
+{
+	VertData vert_out;
+	vert_out.pos = mul(float4(vert_in.pos.xyz, 1.0), ViewProj);
+	vert_out.uv = vert_in.uv;
+	return vert_out;
+}
+
+float ApplyEdgeFade(float distanceFromEdge, float position, float length, float opacity, float curve)
+{
+	float progress = saturate((distanceFromEdge - position) / max(length, 0.0001));
+	float shaped = pow(progress, max(curve, 0.0001));
+	return lerp(1.0, shaped, saturate(opacity));
+}
+
+float4 PSFaderFX(VertData frag_in) : TARGET
+{
+	float4 original = image.Sample(linear_clamp, frag_in.uv);
+	float alphaMultiplier = 1.0;
+
+	if (fade_mode == 0)
+	{
+		if (fade_enabled.x > 0.5)
+			alphaMultiplier *= ApplyEdgeFade(frag_in.uv.x, fade_position.x, fade_length.x, fade_opacity.x, fade_curve.x);
+		if (fade_enabled.y > 0.5)
+			alphaMultiplier *= ApplyEdgeFade(1.0 - frag_in.uv.x, fade_position.y, fade_length.y, fade_opacity.y, fade_curve.y);
+		if (fade_enabled.z > 0.5)
+			alphaMultiplier *= ApplyEdgeFade(frag_in.uv.y, fade_position.z, fade_length.z, fade_opacity.z, fade_curve.z);
+		if (fade_enabled.w > 0.5)
+			alphaMultiplier *= ApplyEdgeFade(1.0 - frag_in.uv.y, fade_position.w, fade_length.w, fade_opacity.w, fade_curve.w);
+	}
+	else
+	{
+		float2 centered = frag_in.uv - radial_center;
+		float distanceFromCenter = length(float2(centered.x * source_aspect, centered.y));
+		float progress = saturate((distanceFromCenter - radial_radius) / max(radial_length, 0.0001));
+		float shaped = pow(progress, max(radial_curve, 0.0001));
+		// Preserve the center and fade the image outward to transparency.
+		float radialAlpha = 1.0 - shaped;
+		alphaMultiplier = lerp(1.0, radialAlpha, saturate(radial_opacity));
+	}
+
+	original.a *= saturate(alphaMultiplier);
+	return original;
+}
+
+technique Draw
+{
+	pass
+	{
+		vertex_shader = VSDefault(vert_in);
+		pixel_shader = PSFaderFX(frag_in);
+	}
+}
