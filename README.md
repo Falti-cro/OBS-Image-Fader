@@ -1,37 +1,16 @@
-# ImageFader – Edge Fading Filter for OBS Studio
+# Fader FX
 
-ImageFader applies alpha fades directly to the original video source. It does not create a reflection, duplicate the image, or expand the source canvas.
+Fader FX is an OBS Studio video filter that applies configurable alpha fades to a source.
 
-## Features
+## Fade modes
 
-### Linear Fade
-- Enable any combination of Left, Right, Top, and Bottom.
-- Shared Fade Position, Fade Length, Fade Opacity, and Fade Curve controls apply to all enabled sides.
-- Multiple sides combine naturally, including at corners.
+- **Linear Fade:** independently enable fades on the left, right, top, and bottom edges. Each edge has position, length, opacity, and curve controls.
+- **Radial Fade:** configure the center, radius, length, opacity, and curve to create an outward radial fade.
 
-### Radial Fade
-- Circular fade from a configurable centre.
-- Adjustable Center X/Y, Radius, Fade Length, Opacity, and Curve.
-
-## Requirements
-
-- OBS Studio **28.1.2** or newer
-- Windows x64 build (initial CI target)
+The filter uses an OBS effect shader and renders directly through OBS. It does not use a browser or WebView.
 
 ## Build
 
-The GitHub Actions workflow checks out the OBS 28.1.2 source tree and caches the OBS SDK build and dependencies.
+The GitHub Actions workflow builds the Windows x64 plugin against OBS Studio 28.1.2 and packages it with Inno Setup.
 
-Local Windows build:
-
-```powershell
-git clone --recurse-submodules https://github.com/obsproject/obs-studio.git obs-sdk
-git -C obs-sdk checkout 28.1.2
-# Build the OBS SDK using obs-sdk/CI/build-windows.ps1 first.
-cmake -S . -B build-plugin -A x64 -DOBS_SDK_ROOT="$PWD/obs-sdk"
-cmake --build build-plugin --config Release
-```
-
-## Initial implementation
-
-Version 0.1.0 — linear and radial alpha fading.
+The installed plugin consists of `obs-fader-fx.dll`, the `fader-fx.effect` shader, and the `en-US.ini` locale file.

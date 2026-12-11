@@ -32,7 +32,7 @@
 #define SETTING_RADIAL_CURVE "radial_curve"
 #define PROPERTY_COPY_LEFT "copy_left_fade_settings"
 
-struct image_fader_filter_data {
+struct fader_fx_filter_data {
 	obs_source_t *context = nullptr;
 	gs_effect_t *effect = nullptr;
 
@@ -82,14 +82,14 @@ static void set_vec4(vec4 *value, float x, float y, float z, float w)
 	value->w = w;
 }
 
-static const char *image_fader_filter_name(void *)
+static const char *fader_fx_filter_name(void *)
 {
-	return obs_module_text("ImageFaderFilter");
+	return obs_module_text("Fader FXFilter");
 }
 
-static void image_fader_filter_update(void *data, obs_data_t *settings)
+static void fader_fx_filter_update(void *data, obs_data_t *settings)
 {
-	auto *filter = static_cast<image_fader_filter_data *>(data);
+	auto *filter = static_cast<fader_fx_filter_data *>(data);
 
 	filter->current_mode = std::clamp(static_cast<int>(obs_data_get_int(settings, SETTING_MODE)), 0, 1);
 
@@ -128,12 +128,12 @@ static void image_fader_filter_update(void *data, obs_data_t *settings)
 	filter->radial_curve_value = clamp_float(obs_data_get_double(settings, SETTING_RADIAL_CURVE), 0.1f, 4.0f);
 }
 
-static void *image_fader_filter_create(obs_data_t *settings, obs_source_t *source)
+static void *fader_fx_filter_create(obs_data_t *settings, obs_source_t *source)
 {
-	auto *filter = new image_fader_filter_data();
+	auto *filter = new fader_fx_filter_data();
 	filter->context = source;
 
-	char *effect_path = obs_module_file("effects/image-fader.effect");
+	char *effect_path = obs_module_file("effects/fader-fx.effect");
 	char *error_string = nullptr;
 
 	obs_enter_graphics();
@@ -142,7 +142,7 @@ static void *image_fader_filter_create(obs_data_t *settings, obs_source_t *sourc
 	bfree(effect_path);
 
 	if (!filter->effect) {
-		blog(LOG_ERROR, "[ImageFader] Could not load image-fader.effect: %s",
+		blog(LOG_ERROR, "[Fader FX] Could not load fader-fx.effect: %s",
 		     error_string ? error_string : "unknown error");
 		bfree(error_string);
 		delete filter;
@@ -169,7 +169,7 @@ static void *image_fader_filter_create(obs_data_t *settings, obs_source_t *sourc
 		filter->radial_opacity && filter->radial_curve && filter->source_aspect;
 
 	if (!filter->params_valid) {
-		blog(LOG_ERROR, "[ImageFader] One or more effect parameters are missing");
+		blog(LOG_ERROR, "[Fader FX] One or more effect parameters are missing");
 		obs_enter_graphics();
 		gs_effect_destroy(filter->effect);
 		obs_leave_graphics();
@@ -177,17 +177,17 @@ static void *image_fader_filter_create(obs_data_t *settings, obs_source_t *sourc
 		return nullptr;
 	}
 
-	image_fader_filter_update(filter, settings);
+	fader_fx_filter_update(filter, settings);
 	return filter;
 }
 
-static void image_fader_filter_destroy(void *data)
+static void fader_fx_filter_destroy(void *data)
 {
-	auto *filter = static_cast<image_fader_filter_data *>(data);
+	auto *filter = static_cast<fader_fx_filter_data *>(data);
 	if (!filter)
 		return;
 
-	blog(LOG_INFO, "[ImageFader] Destroying filter: source='%s', rendered_frames=%" PRIu64
+	blog(LOG_INFO, "[Fader FX] Destroying filter: source='%s', rendered_frames=%" PRIu64
 	     ", skipped_frames=%" PRIu64,
 	     filter->context ? obs_source_get_name(filter->context) : "(null)",
 	     filter->render_count, filter->skipped_render_count);
@@ -199,9 +199,9 @@ static void image_fader_filter_destroy(void *data)
 	delete filter;
 }
 
-static void image_fader_filter_render(void *data, gs_effect_t *)
+static void fader_fx_filter_render(void *data, gs_effect_t *)
 {
-	auto *filter = static_cast<image_fader_filter_data *>(data);
+	auto *filter = static_cast<fader_fx_filter_data *>(data);
 	++filter->render_count;
 
 	if (!filter->effect || !filter->params_valid) {
@@ -251,7 +251,7 @@ static void image_fader_filter_render(void *data, gs_effect_t *)
 	obs_source_process_filter_end(filter->context, filter->effect, width, height);
 }
 
-static void image_fader_set_mode_visibility(obs_properties_t *properties, int selected_mode)
+static void fader_fx_set_mode_visibility(obs_properties_t *properties, int selected_mode)
 {
 	const bool linear = selected_mode == 0;
 	const char *linear_properties[] = {
@@ -276,16 +276,16 @@ static void image_fader_set_mode_visibility(obs_properties_t *properties, int se
 	}
 }
 
-static bool image_fader_mode_changed(obs_properties_t *properties, obs_property_t *, obs_data_t *settings)
+static bool fader_fx_mode_changed(obs_properties_t *properties, obs_property_t *, obs_data_t *settings)
 {
-	image_fader_set_mode_visibility(properties,
+	fader_fx_set_mode_visibility(properties,
 		static_cast<int>(obs_data_get_int(settings, SETTING_MODE)));
 	return true;
 }
 
-static bool image_fader_copy_left_fade_settings(obs_properties_t *, obs_property_t *, void *data)
+static bool fader_fx_copy_left_fade_settings(obs_properties_t *, obs_property_t *, void *data)
 {
-	auto *filter = static_cast<image_fader_filter_data *>(data);
+	auto *filter = static_cast<fader_fx_filter_data *>(data);
 	if (!filter || !filter->context)
 		return false;
 
@@ -318,7 +318,7 @@ static bool image_fader_copy_left_fade_settings(obs_properties_t *, obs_property
 	return true;
 }
 
-static obs_properties_t *image_fader_filter_properties(void *data)
+static obs_properties_t *fader_fx_filter_properties(void *data)
 {
 	obs_properties_t *properties = obs_properties_create();
 	if (!properties)
@@ -328,7 +328,7 @@ static obs_properties_t *image_fader_filter_properties(void *data)
 		obs_module_text("FadeMode"), OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(mode, obs_module_text("LinearFade"), 0);
 	obs_property_list_add_int(mode, obs_module_text("RadialFade"), 1);
-	obs_property_set_modified_callback(mode, image_fader_mode_changed);
+	obs_property_set_modified_callback(mode, fader_fx_mode_changed);
 
 	obs_properties_add_bool(properties, SETTING_LEFT, obs_module_text("FadeLeft"));
 	obs_properties_add_float_slider(properties, SETTING_LEFT_POSITION, obs_module_text("LeftPosition"), 0.0, 0.99, 0.001);
@@ -336,7 +336,7 @@ static obs_properties_t *image_fader_filter_properties(void *data)
 	obs_properties_add_float_slider(properties, SETTING_LEFT_OPACITY, obs_module_text("LeftOpacity"), 0.0, 1.0, 0.01);
 	obs_properties_add_float_slider(properties, SETTING_LEFT_CURVE, obs_module_text("LeftCurve"), 0.1, 4.0, 0.05);
 	obs_properties_add_button2(properties, PROPERTY_COPY_LEFT,
-		obs_module_text("CopyLeftFadeSettings"), image_fader_copy_left_fade_settings, data);
+		obs_module_text("CopyLeftFadeSettings"), fader_fx_copy_left_fade_settings, data);
 
 	obs_properties_add_bool(properties, SETTING_RIGHT, obs_module_text("FadeRight"));
 	obs_properties_add_float_slider(properties, SETTING_RIGHT_POSITION, obs_module_text("RightPosition"), 0.0, 0.99, 0.001);
@@ -364,7 +364,7 @@ static obs_properties_t *image_fader_filter_properties(void *data)
 	obs_properties_add_float_slider(properties, SETTING_RADIAL_CURVE, obs_module_text("RadialCurve"), 0.1, 4.0, 0.05);
 
 	int selected_mode = 0;
-	auto *filter = static_cast<image_fader_filter_data *>(data);
+	auto *filter = static_cast<fader_fx_filter_data *>(data);
 	if (filter && filter->context) {
 		obs_data_t *settings = obs_source_get_settings(filter->context);
 		if (settings) {
@@ -372,11 +372,11 @@ static obs_properties_t *image_fader_filter_properties(void *data)
 			obs_data_release(settings);
 		}
 	}
-	image_fader_set_mode_visibility(properties, selected_mode);
+	fader_fx_set_mode_visibility(properties, selected_mode);
 	return properties;
 }
 
-static void image_fader_filter_defaults(obs_data_t *settings)
+static void fader_fx_filter_defaults(obs_data_t *settings)
 {
 	obs_data_set_default_int(settings, SETTING_MODE, 0);
 	obs_data_set_default_bool(settings, SETTING_LEFT, false);
@@ -405,17 +405,17 @@ static void image_fader_filter_defaults(obs_data_t *settings)
 	obs_data_set_default_double(settings, SETTING_RADIAL_CURVE, 1.0);
 }
 
-struct obs_source_info image_fader_filter_info = [] {
+struct obs_source_info fader_fx_filter_info = [] {
 	obs_source_info info{};
-	info.id = "image_fader";
+	info.id = "fader_fx";
 	info.type = OBS_SOURCE_TYPE_FILTER;
 	info.output_flags = OBS_SOURCE_VIDEO;
-	info.get_name = image_fader_filter_name;
-	info.create = image_fader_filter_create;
-	info.destroy = image_fader_filter_destroy;
-	info.update = image_fader_filter_update;
-	info.get_defaults = image_fader_filter_defaults;
-	info.get_properties = image_fader_filter_properties;
-	info.video_render = image_fader_filter_render;
+	info.get_name = fader_fx_filter_name;
+	info.create = fader_fx_filter_create;
+	info.destroy = fader_fx_filter_destroy;
+	info.update = fader_fx_filter_update;
+	info.get_defaults = fader_fx_filter_defaults;
+	info.get_properties = fader_fx_filter_properties;
+	info.video_render = fader_fx_filter_render;
 	return info;
 }();

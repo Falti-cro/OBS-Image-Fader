@@ -1,4 +1,4 @@
-#define MyAppName "ImageFader"
+#define MyAppName "Fader FX"
 #ifndef MyAppVersion
   #define MyAppVersion "0.1.0"
 #endif
@@ -8,7 +8,7 @@ AppId={{8C9B2A31-6E74-4F18-A4C9-2F6E1D8B7A50}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher=Falti-cro
-AppPublisherURL=https://github.com/Falti-cro/OBS-Image-Fader
+AppPublisherURL=https://github.com/Falti-cro/obs-fader-fx
 DefaultDirName={code:GetOBSDir}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
@@ -19,7 +19,7 @@ ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
 Uninstallable=yes
 OutputDir=installer-output
-OutputBaseFilename=ImageFader-Setup-{#MyAppVersion}
+OutputBaseFilename=Fader-FX-Setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 SetupLogging=yes
