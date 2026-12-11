@@ -103,8 +103,8 @@ jobs:
           cmake --install build-plugin --config Release --prefix $stage
 
           $dll = Join-Path $stage "obs-plugins/64bit/obs-fader-fx.dll"
-          $effect = Join-Path $stage "data/obs-plugins/fader-fx/effects/fader-fx.effect"
-          $locale = Join-Path $stage "data/obs-plugins/fader-fx/locale/en-US.ini"
+          $effect = Join-Path $stage "data/obs-plugins/obs-fader-fx/effects/fader-fx.effect"
+          $locale = Join-Path $stage "data/obs-plugins/obs-fader-fx/locale/en-US.ini"
           if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
           if (!(Test-Path $effect)) { throw "Effect file not found: $effect" }
           if (!(Test-Path $locale)) { throw "Locale file not found: $locale" }

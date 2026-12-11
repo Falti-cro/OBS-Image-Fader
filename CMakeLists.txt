@@ -55,4 +55,4 @@ install(TARGETS fader-fx
   LIBRARY DESTINATION "obs-plugins/64bit")
 
 install(DIRECTORY data/
-  DESTINATION "data/obs-plugins/fader-fx")
+  DESTINATION "data/obs-plugins/obs-fader-fx")
