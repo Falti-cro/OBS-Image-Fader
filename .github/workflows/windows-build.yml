@@ -102,7 +102,7 @@ jobs:
           $stage = Join-Path $pwd "stage"
           cmake --install build-plugin --config Release --prefix $stage
 
-          $dll = Join-Path $stage "obs-plugins/64bit/fader-fx.dll"
+          $dll = Join-Path $stage "obs-plugins/64bit/obs-fader-fx.dll"
           $effect = Join-Path $stage "data/obs-plugins/fader-fx/effects/fader-fx.effect"
           $locale = Join-Path $stage "data/obs-plugins/fader-fx/locale/en-US.ini"
           if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
@@ -128,6 +128,6 @@ jobs:
       - name: Upload setup.exe
         uses: actions/upload-artifact@v6
         with:
-          name: FaderFX-Setup-${{ env.PLUGIN_BUILD_VERSION }}
-          path: installer-output/FaderFX-Setup-${{ env.PLUGIN_BUILD_VERSION }}.exe
+          name: Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}
+          path: installer-output/Fader-FX-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe
           if-no-files-found: error
