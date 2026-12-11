@@ -34,10 +34,10 @@ The filter changes the source's alpha. It does not create a reflection or add a 
 
 ## Installation
 
-The Windows build workflow uploads an installer artifact named **ImageFader-Setup-{version}.exe**. The filename currently retains the installer name from the Build #7 implementation.
+The Windows build workflow uploads an installer artifact named **FaderFX-Setup-{version}.exe**. 
 
 Close OBS Studio before installing, then restart OBS.
 
 ## Build
 
-The project uses CMake and the OBS Studio plugin API. GitHub Actions builds the Windows x64 installer. GitHub Actions uploads the installer as a workflow artifact.
+The project uses CMake and the OBS Studio plugin API. GitHub Actions builds the Windows x64 installer. The workflow artifact contains the Windows x64 installer.
