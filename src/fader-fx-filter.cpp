@@ -84,7 +84,7 @@ static void set_vec4(vec4 *value, float x, float y, float z, float w)
 
 static const char *fader_fx_filter_name(void *)
 {
-	return obs_module_text("Fader FXFilter");
+	return obs_module_text("FaderFXFilter");
 }
 
 static void fader_fx_filter_update(void *data, obs_data_t *settings)
@@ -407,7 +407,7 @@ static void fader_fx_filter_defaults(obs_data_t *settings)
 
 struct obs_source_info fader_fx_filter_info = [] {
 	obs_source_info info{};
-	info.id = "fader_fx";
+	info.id = "obs_fader_fx_filter";
 	info.type = OBS_SOURCE_TYPE_FILTER;
 	info.output_flags = OBS_SOURCE_VIDEO;
 	info.get_name = fader_fx_filter_name;
