@@ -27,9 +27,10 @@ SetupLogging=yes
 [Files]
 Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; Remove the previous DLL name so OBS cannot load an obsolete ImageFader copy.
+; Remove the previous module files so OBS cannot load an obsolete duplicate.
 [InstallDelete]
 Type: files; Name: "{app}\obs-plugins\64bit\image-fader.dll"
+Type: filesandordirs; Name: "{app}\data\obs-plugins\image-fader"
 
 [Code]
 function IsOBSInstallDir(const Dir: string): Boolean;
